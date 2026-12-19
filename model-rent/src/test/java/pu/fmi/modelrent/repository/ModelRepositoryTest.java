@@ -46,4 +46,16 @@ public class ModelRepositoryTest {
         assertNotEquals("maritsa-small-1", maritsaSmallTwo.getName());
         assertEquals("maritsa-small-2", maritsaSmallTwo.getName());
     }
+
+    @Test
+    @DisplayName("Връща null, когато и двата SMALL модела са заети")
+    void testThatNoFreeSmallModelReturnsNull(){
+        modelRepository.findByName("maritsa-small-1").setBusy(true);
+        modelRepository.findByName("maritsa-small-2").setBusy(true);
+
+        AiModel freeSmallModel =
+                modelRepository.findFreeBySize(ModelSize.SMALL);
+
+        assertNull(freeSmallModel);
+    }
 }

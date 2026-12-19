@@ -97,4 +97,39 @@ public class PriceCalculatorTest {
 
         assertEquals("Model is required", exception.getMessage());
     }
+
+    @Test
+    @DisplayName("Хвърля грешка, ако ролята на клиента е null")
+    void testThatRoleIsRequired(){
+
+        ModelRentException exception = assertThrowsExactly(ModelRentException.class,
+                () -> priceCalculator.calculate(
+                        model,
+                        10_000,
+                        null)
+        );
+
+        assertEquals("Role is required", exception.getMessage());
+    }
+
+    @ParameterizedTest(name = "{0} с {1} токена -> {2}")
+    @DisplayName("Цена за trakia-medium-1 според ролята и броя токени")
+    @CsvSource({
+            "STUDENT, 2000000, 360.00",
+            "PARTNER, 1000000, 400.00",
+            "PARTNER, 1000001, 360.00",
+            "PHD,     50000,   14.00",
+            "TEACHER, 123456,  39.51",
+            "TEACHER, 2000000, 576.00"
+    })
+    void testPriceForDifferentRolesAndTokens(Role role, long tokens, BigDecimal expectedPrice){
+        BigDecimal calculatedPrice =
+                priceCalculator.calculate(
+                        model,
+                        tokens,
+                        role
+                );
+
+        assertEquals(0, expectedPrice.compareTo(calculatedPrice));
+    }
 }
